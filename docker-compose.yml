@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:15
+    container_name: plant_social_db_container
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: plant_social_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+    networks:
+      - plant-net
+
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    ports:
+      - "8082:8080"
+    depends_on:
+        - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/plant_social_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      JWT_SECRET: my_very_long_secret_key_with_at_least_32_chars_12345
+    networks:
+      - plant-net
+
+  plants-networking:
+    build: ./plants-networking
+    container_name: plants-networking
+    ports:
+      - "8085:8080"
+    depends_on:
+      - db
+      - user-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/plant_social_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      JWT_SECRET: my_very_long_secret_key_with_at_least_32_chars_12345
+      WEATHER_API_KEY: mxbzpuqxh0qnynmi1timqlu1s7b1uleqa6xzpqfr
+    networks:
+      - plant-net
+
+  sensor-service:
+    build: ./sensor-service
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/plant_social_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      JWT_SECRET: my_very_long_secret_key_with_at_least_32_chars_12345
+    networks:
+      - plant-net
+
+volumes:
+  postgres_data:
+
+networks:
+  plant-net:
+    driver: bridge

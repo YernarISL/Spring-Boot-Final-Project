@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: sensor-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/plant_social_db}
+    username: ${SPRING_DATASOURCE_USERNAME:user}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    defer-datasource-initialization: true
+
+jwt:
+  secret: my_very_long_secret_key_with_at_least_32_chars_12345
+  expiration-ms: 86400000
+
+feign:
+  circuitbreaker:
+    enabled: true
